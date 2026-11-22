@@ -9,7 +9,7 @@ import ReferralDetailsModal from "../../../../components/ReferralDetailsModal";
 import { notify } from "../../../../lib/snackbar";
 import { useReferrals, type ReferralItem } from "../../../../hooks/useWallet";
 
-const COMMISSION_PERCENT = 5;
+const COMMISSION_PERCENT = 10; // + 1% of printing (see apps.wallet.services)
 
 function naira(value: string) {
   const n = Number(value);
@@ -191,8 +191,9 @@ export default function ReferralsPage() {
           {COMMISSION_PERCENT}%
         </p>
         <p className="mx-auto mt-3 max-w-sm text-[0.78rem] leading-relaxed text-white/55">
-          Earn {COMMISSION_PERCENT}% of the service cost for every author you
-          refer, credited to your wallet the moment their payment is confirmed.
+          Earn {COMMISSION_PERCENT}% of editing and design fees, plus 1% of
+          printing, for every author you refer, credited to your wallet the
+          moment their first payment is confirmed.
         </p>
       </div>
 

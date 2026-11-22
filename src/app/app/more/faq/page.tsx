@@ -27,7 +27,7 @@ const GENERAL_FAQS: Faq[] = [
   },
   {
     q: "How does the referral program work?",
-    a: "Share your account email with a friend. When they sign up entering your email as their referrer, you earn 5% of their service cost once their project payment is confirmed. Track every referral and what you've earned on the Refer & Earn page.",
+    a: "Share your account email with a friend. When they sign up entering your email as their referrer, you earn 10% of their editing and design fees plus 1% of their printing cost once their first project payment is confirmed. Track every referral and what you've earned on the Refer & Earn page.",
   },
   {
     q: "How do payments work? Is my payment information safe?",
