@@ -81,6 +81,9 @@ export default function BuyBox({
   const selected = editions.find((e) => e.format === selectedFormat) ?? editions[0] ?? null;
   const minQty = minQuantityFor(selected?.format ?? "", authorShipsPhysical);
   const [quantity, setQuantity] = useState(minQty);
+  // After Add to Cart, View Cart turns into a full button so buyers see
+  // the next step (it was an easy-to-miss text link).
+  const [added, setAdded] = useState(false);
 
   // Different edition, different minimum (Ebook has none, physical has
   // MIN_PHYSICAL_QUANTITY) — reset rather than carrying over a quantity
@@ -95,6 +98,7 @@ export default function BuyBox({
     const affiliateCode = new URLSearchParams(window.location.search).get("affiliate") ?? undefined;
     addToCart(bookId, slug, selected.format, quantity, affiliateCode);
     notify(`Added ${quantity} to cart!`, "success");
+    setAdded(true);
   };
 
   return (
@@ -209,12 +213,22 @@ export default function BuyBox({
           small (fails contrast) — #171100 is the same dark ink the
           gold buttons already use for their own text, so this still
           reads as "on brand" without the legibility problem. */}
-      <Link
-        href="/cart"
-        className="mt-3 block text-center text-[0.78rem] font-bold text-[#171100]/60 hover:text-[#171100]"
-      >
-        View Cart →
-      </Link>
+      {added ? (
+        <Link
+          href="/cart"
+          className="mt-3 flex w-full animate-[pulse_1.6s_ease-in-out_3] items-center justify-center gap-2 rounded-xl bg-[#171100] px-4 py-3 text-sm font-extrabold text-[#EFC700] shadow-[0_8px_20px_rgba(23,17,0,0.25)] ring-2 ring-[#EFC700]/60 transition hover:bg-black"
+        >
+          <ShoppingCart size={16} strokeWidth={2.5} />
+          View Cart &amp; Checkout →
+        </Link>
+      ) : (
+        <Link
+          href="/cart"
+          className="mt-3 block text-center text-[0.78rem] font-bold text-[#171100]/60 hover:text-[#171100]"
+        >
+          View Cart →
+        </Link>
+      )}
     </div>
   );
 }

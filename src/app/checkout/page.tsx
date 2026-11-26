@@ -425,8 +425,17 @@ function CheckoutForm() {
                 ) : (
                   <div className="rounded-xl border border-black/10 bg-black/[0.03] px-3.5 py-3">
                     <p className="text-xs leading-relaxed text-black/55">
-                      <strong className="block text-black/70">Distributor programme unavailable</strong>
-                      The author has not enabled affiliate distribution for this title yet.
+                      {books.some((book) => book.affiliateEnabled) ? (
+                        <>
+                          <strong className="block text-black/70">Distributor links are for ebooks only</strong>
+                          You can still buy this edition as normal. Add the Ebook to become a distributor for this title.
+                        </>
+                      ) : (
+                        <>
+                          <strong className="block text-black/70">Distributor programme unavailable</strong>
+                          The author has not enabled affiliate distribution for this title yet.
+                        </>
+                      )}
                     </p>
                   </div>
                 )}
