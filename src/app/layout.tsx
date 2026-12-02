@@ -18,6 +18,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  // Makes relative og:image / og:url absolute, which WhatsApp needs.
+  metadataBase: new URL("https://www.valuepluspublishing.com"),
   title: "ValuePlus | Learn the A-Z of Publishing",
   description:
     "#1 Platform for authors who want to publish and learners who want to become publishers.",
@@ -33,6 +35,7 @@ export const metadata: Metadata = {
       "#1 Platform for authors who want to publish and learners who want to become publishers.",
     siteName: "ValuePlus",
     type: "website",
+    images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: "ValuePlus" }],
   },
 
   twitter: {
@@ -40,6 +43,7 @@ export const metadata: Metadata = {
     title: "ValuePlus | Learn the A-Z of Publishing",
     description:
       "#1 Platform for authors who want to publish and learners who want to become publishers.",
+    images: ["/og/home.jpg"],
   },
 };
 

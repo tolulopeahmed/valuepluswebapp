@@ -6,6 +6,7 @@
 // a handle that matches one.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ogImageUrl, pageMeta } from "@/lib/seo";
 import ShelfCatalog from "../shelf/ShelfCatalog";
 import { getBooks } from "../shelf/catalog";
 
@@ -31,10 +32,24 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   const { books } = await authorBooks(handle);
   const name = byline(books);
   const count = books?.count ?? books?.results.length ?? 0;
-  return {
-    title: name ? `Books by ${name} | ValuePlus` : "ValuePlus author",
-    description: name ? `All ${count} ${count === 1 ? "title" : "titles"} by ${name} on ValuePlus.` : undefined,
-  };
+  const title = name ? `Books by ${name} | ValuePlus` : "ValuePlus author";
+  const description = name ? `All ${count} ${count === 1 ? "title" : "titles"} by ${name} on ValuePlus.` : "Books on ValuePlus.";
+  // Link preview: a card with up to three of the author's covers.
+  const covers = (books?.results ?? [])
+    .map((book) => book.cover)
+    .filter((c): c is string => !!c && c.startsWith("https://ik.imagekit.io/"))
+    .slice(0, 3)
+    .map((c) => `${c}${c.includes("?") ? "&" : "?"}tr=w-420,f-jpg,q-80`);
+  return pageMeta({
+    title,
+    description,
+    path: `/${handle.toLowerCase()}`,
+    cardTitle: name ? `Books by *${name.split(" ").join("* *")}*` : "Books on ValuePlus",
+    cardSubtitle: `${count} ${count === 1 ? "title" : "titles"} · Paperback, hardback and ebook on ValuePlus`,
+    variant: "author",
+    image: ogImageUrl(name ? `Books by *${name.split(" ").join("* *")}*` : "Books on ValuePlus",
+      `${count} ${count === 1 ? "title" : "titles"} · Paperback, hardback and ebook on ValuePlus`, "author", { covers: covers.join("|") }),
+  });
 }
 
 export default async function AuthorPage({ params }: { params: Promise<{ handle: string }> }) {

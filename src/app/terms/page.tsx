@@ -1,12 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import LegalDocument, { LegalSection } from "@/components/legal/LegalDocument";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Terms of Service | ValuePlus",
-  description:
-    "The terms and conditions governing your use of the ValuePlus website and mobile app.",
-};
+  description: "The terms and conditions governing your use of the ValuePlus website and mobile app.",
+  path: "/terms",
+  cardTitle: "Terms of Service",
+  cardSubtitle: "The terms that govern your use of the ValuePlus website and app.",
+});
+
+
 
 const LAST_UPDATED = "August 13, 2026";
 
