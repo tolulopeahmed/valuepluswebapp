@@ -6,6 +6,7 @@
 // a client island so this page can stay a Server Component for the
 // SEO-relevant product data.
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,6 +57,53 @@ async function fetchPublicBook(slug: string): Promise<PublicBook | null> {
   } catch {
     return null;
   }
+}
+
+// The link preview WhatsApp, X, Facebook etc. show when an author shares
+// this page: the book's cover, title and author, not the site default.
+// ImageKit covers are resized to a small JPEG — WhatsApp skips large images.
+function previewImage(cover: string | null): string | undefined {
+  if (!cover) return undefined;
+  if (!cover.includes("ik.imagekit.io")) return cover;
+  return `${cover}${cover.includes("?") ? "&" : "?"}tr=w-600,f-jpg,q-80`;
+}
+
+function plainSnippet(text: string, max = 180): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const book = await fetchPublicBook(slug);
+  if (!book) return {};
+  const title = book.subtitle ? `${book.title}: ${book.subtitle}` : book.title;
+  const description = plainSnippet(book.description || `By ${book.author_name}`);
+  const image = previewImage(book.cover);
+  const url = `https://www.valuepluspublishing.com/book/${slug}`;
+  return {
+    title: `${title} | ValuePlus`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description: `By ${book.author_name} · ${description}`,
+      url,
+      siteName: "ValuePlus",
+      type: "book",
+      images: image ? [{ url: image, alt: book.title }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: `By ${book.author_name}`,
+      images: image ? [image] : undefined,
+    },
+  };
 }
 
 export default async function BookPage({
