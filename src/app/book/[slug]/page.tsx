@@ -17,6 +17,7 @@ import ProductReviews from "@/components/storefront/ProductReviews";
 import FormatBadge from "@/components/FormatBadge";
 import BackButton from "@/components/storefront/BackButton";
 import DescriptionParagraphs from "@/components/DescriptionParagraphs";
+import { ogImageUrl } from "@/lib/seo";
 
 // Real published-book shape from the Django backend (GET /books/public/
 // <slug>/) — deliberately narrow (see PublicBookSerializer): no contact
@@ -83,7 +84,10 @@ export async function generateMetadata({
   if (!book) return {};
   const title = book.subtitle ? `${book.title}: ${book.subtitle}` : book.title;
   const description = plainSnippet(book.description || `By ${book.author_name}`);
-  const image = previewImage(book.cover);
+  // The cover standing on the shelf's wooden ledge, with the title beside it.
+  const cover = previewImage(book.cover);
+  const onShelf = !!cover?.startsWith("https://ik.imagekit.io/");
+  const image = onShelf ? ogImageUrl(book.title, book.subtitle || "", "book", { cover: cover!, by: book.author_name }) : cover;
   const url = `https://www.valuepluspublishing.com/book/${slug}`;
   return {
     title: `${title} | ValuePlus`,
@@ -95,7 +99,7 @@ export async function generateMetadata({
       url,
       siteName: "ValuePlus",
       type: "book",
-      images: image ? [{ url: image, alt: book.title }] : undefined,
+      images: image ? [{ url: image, ...(onShelf ? { width: 1200, height: 630 } : {}), alt: book.title }] : undefined,
     },
     twitter: {
       card: "summary_large_image",

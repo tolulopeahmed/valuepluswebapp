@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://www.valuepluspublishing.com";
 
-export type CardVariant = "default" | "home" | "download" | "shelf" | "quote" | "author";
+export type CardVariant = "default" | "home" | "download" | "shelf" | "quote" | "author" | "book";
 
 export function ogImageUrl(title: string, subtitle = "", variant: CardVariant = "default", extra: Record<string, string> = {}): string {
   const q = new URLSearchParams({ title, sub: subtitle, v: variant, ...extra });
