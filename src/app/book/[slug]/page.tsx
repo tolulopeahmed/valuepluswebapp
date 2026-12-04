@@ -84,10 +84,10 @@ export async function generateMetadata({
   if (!book) return {};
   const title = book.subtitle ? `${book.title}: ${book.subtitle}` : book.title;
   const description = plainSnippet(book.description || `By ${book.author_name}`);
-  // The cover standing on the shelf's wooden ledge, with the title beside it.
+  // Portrait: the cover standing on the shelf's wooden ledge.
   const cover = previewImage(book.cover);
   const onShelf = !!cover?.startsWith("https://ik.imagekit.io/");
-  const image = onShelf ? ogImageUrl(book.title, book.subtitle || "", "book", { cover: cover!, by: book.author_name }) : cover;
+  const image = onShelf ? ogImageUrl(book.title, "", "book", { cover: cover! }) : cover;
   const url = `https://www.valuepluspublishing.com/book/${slug}`;
   return {
     title: `${title} | ValuePlus`,
@@ -99,7 +99,7 @@ export async function generateMetadata({
       url,
       siteName: "ValuePlus",
       type: "book",
-      images: image ? [{ url: image, ...(onShelf ? { width: 1200, height: 630 } : {}), alt: book.title }] : undefined,
+      images: image ? [{ url: image, ...(onShelf ? { width: 600, height: 800 } : {}), alt: book.title }] : undefined,
     },
     twitter: {
       card: "summary_large_image",

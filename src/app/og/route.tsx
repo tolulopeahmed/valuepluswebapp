@@ -4,8 +4,8 @@ import type { NextRequest } from "next/server";
 // 1200x630 link-preview cards for ValuePlus pages (see src/lib/seo.ts).
 // ?title=&sub=&v=default|home|download|shelf|quote|author
 // author also takes ?covers=<url>|<url>|<url> (the author's book covers).
-// book takes ?cover=<url>&by=<author>: the cover standing on the shelf's
-// wooden ledge, like /shelf draws it.
+// v=book&cover=<url> is a portrait 600x800 card instead: just the book
+// standing on the shelf's wooden ledge, like /shelf draws it.
 // The main pages use pre-rendered JPEGs from public/og/ (smaller, which
 // WhatsApp prefers); re-render them from here if their copy changes.
 
@@ -37,6 +37,11 @@ export async function GET(req: NextRequest) {
   const sub = clip(searchParams.get("sub") || "", 150);
   const src = (p: string) => (p.startsWith("http") ? p : new URL(p, origin).toString());
   const font = (p: string) => fetch(new URL(p, origin)).then((r) => r.arrayBuffer());
+
+  if (v === "book") {
+    const cover = searchParams.get("cover") || "";
+    if (cover.startsWith("https://ik.imagekit.io/")) return asJpeg(bookOnShelf(cover));
+  }
 
   const [bold, regular] = await Promise.all([
     font("/fonts/PPTelegraf-UltraBold.otf"),
@@ -111,29 +116,6 @@ export async function GET(req: NextRequest) {
     );
   };
 
-  // One paperback standing on the wooden ledge (see /shelf featured.module.css).
-  const OnShelf = ({ cover }: { cover: string }) => {
-    const w = 300;
-    const h = 450;
-    return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", width: 500, height: 630, paddingBottom: 70 }}>
-        <div style={{ display: "flex", position: "relative", width: w + 5, height: h }}>
-          {/* page block on the right edge */}
-          <div style={{ display: "flex", position: "absolute", top: 3, bottom: 3, right: 0, width: 6, borderRadius: "0 3px 3px 0", background: "linear-gradient(90deg, #c9c3b3, #ece7da 40%, #cfc9b9)" }} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src(cover)} width={w} height={h} alt="" style={{ position: "absolute", left: 0, top: 0, objectFit: "cover", borderRadius: "2px 6px 6px 2px", boxShadow: "24px 6px 40px rgba(0,0,0,0.6), 5px 3px 10px rgba(0,0,0,0.45)" }} />
-          {/* spine crease */}
-          <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: w, height: h, borderRadius: "2px 6px 6px 2px", background: "linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.07) 3%, rgba(255,255,255,0.15) 4.5%, rgba(0,0,0,0.12) 6%, rgba(0,0,0,0) 10%, rgba(0,0,0,0) 92%, rgba(0,0,0,0.12) 100%)" }} />
-        </div>
-        {/* contact shadow + wooden ledge */}
-        <div style={{ display: "flex", position: "relative", width: 440, height: 20 }}>
-          <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: 440, height: 20, borderRadius: 5, background: "linear-gradient(180deg, #8a5c38 0%, #5c3a21 30%, #3c2514 65%, #1f1208 100%)", boxShadow: "0 22px 30px rgba(0,0,0,0.6)" }} />
-          <div style={{ display: "flex", position: "absolute", left: 60, top: -4, width: 320, height: 9, borderRadius: 999, background: "radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 70%)" }} />
-        </div>
-      </div>
-    );
-  };
-
   const LOCAL_COVERS = [
     "/og/covers/10-day-hack.jpg",
     "/og/covers/woman-of-vision.jpg",
@@ -144,7 +126,6 @@ export async function GET(req: NextRequest) {
   let right: React.ReactElement | null = null;
   let leftWidth = 640;
   let extras: React.ReactElement | null = <Url />;
-  let backdrop = "";
 
   if (v === "home") {
     right = (
@@ -171,35 +152,11 @@ export async function GET(req: NextRequest) {
     const covers = (searchParams.get("covers") || "").split("|").filter((c) => c.startsWith("https://ik.imagekit.io/")).slice(0, 3);
     leftWidth = 600;
     right = covers.length ? <Covers list={covers} /> : null;
-  } else if (v === "book") {
-    const cover = searchParams.get("cover") || "";
-    const by = clip(searchParams.get("by") || "", 60);
-    if (cover.startsWith("https://ik.imagekit.io/")) {
-      leftWidth = 600;
-      backdrop = cover;
-      right = <OnShelf cover={cover} />;
-    }
-    if (by) {
-      extras = (
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", marginTop: 18, fontSize: 30, color: "rgba(255,255,255,0.9)" }}>by {by}</div>
-          <Url />
-        </div>
-      );
-    }
   }
 
   const png = new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", background: BG, fontFamily: "Regular", color: "white" }}>
-        {backdrop ? (
-          // The book's own colours washed across the card, like /shelf's blurred backdrop.
-          <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: 1200, height: 630 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src(backdrop)} width={1200} height={1800} alt="" style={{ position: "absolute", left: 0, top: -585, objectFit: "cover", opacity: 0.35, filter: "blur(40px)" }} />
-            <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: 1200, height: 630, background: "linear-gradient(90deg, rgba(7,11,18,0.96) 0%, rgba(7,11,18,0.85) 45%, rgba(7,11,18,0.45) 100%)" }} />
-          </div>
-        ) : null}
         <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: 12, height: "100%", background: ACCENT }} />
         <div style={{ display: "flex", alignItems: "center", width: "100%", height: "100%", padding: "0 30px 0 72px" }}>
           <div style={{ display: "flex", flexDirection: "column", width: right ? leftWidth : 960 }}>
@@ -222,6 +179,39 @@ export async function GET(req: NextRequest) {
     },
   );
   return asJpeg(png);
+}
+
+// Portrait book card: the paperback upright on the wooden ledge, over a
+// wash of its own colours (see /shelf featured.module.css: .cover, .crease,
+// .ledge). Satori has no blur, so the backdrop is the cover enlarged, faded
+// and darkened.
+function bookOnShelf(cover: string): ImageResponse {
+  const W = 600;
+  const H = 800;
+  const w = 390;
+  const h = 585;
+  const left = (W - w) / 2;
+  const top = 95;
+  const radius = "2px 7px 7px 2px";
+  return new ImageResponse(
+    (
+      <div style={{ display: "flex", position: "relative", width: W, height: H, background: "#0b0e14" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover} width={W * 1.6} height={H * 1.6} alt="" style={{ position: "absolute", left: -W * 0.3, top: -H * 0.3, objectFit: "cover", opacity: 0.32 }} />
+        <div style={{ display: "flex", position: "absolute", left: 0, top: 0, width: W, height: H, background: "radial-gradient(ellipse at 50% 40%, rgba(11,14,20,0.55) 0%, rgba(11,14,20,0.92) 75%)" }} />
+        {/* page block on the right edge */}
+        <div style={{ display: "flex", position: "absolute", left: left + w - 2, top: top + 4, width: 8, height: h - 8, borderRadius: "0 3px 3px 0", background: "linear-gradient(90deg, #c9c3b3, #ece7da 45%, #cfc9b9)" }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover} width={w} height={h} alt="" style={{ position: "absolute", left, top, objectFit: "cover", borderRadius: radius, boxShadow: "26px 6px 44px rgba(0,0,0,0.65), 5px 3px 10px rgba(0,0,0,0.5)" }} />
+        {/* spine crease */}
+        <div style={{ display: "flex", position: "absolute", left, top, width: w, height: h, borderRadius: radius, background: "linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.07) 3%, rgba(255,255,255,0.15) 4.5%, rgba(0,0,0,0.12) 6%, rgba(0,0,0,0) 10%, rgba(0,0,0,0) 92%, rgba(0,0,0,0.12) 100%)" }} />
+        {/* wooden ledge + contact shadow */}
+        <div style={{ display: "flex", position: "absolute", left: 40, top: top + h, width: W - 80, height: 24, borderRadius: 5, background: "linear-gradient(180deg, #8a5c38 0%, #5c3a21 30%, #3c2514 65%, #1f1208 100%)", boxShadow: "0 24px 34px rgba(0,0,0,0.65)" }} />
+        <div style={{ display: "flex", position: "absolute", left: left - 10, top: top + h - 4, width: w + 20, height: 10, borderRadius: 999, background: "radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 70%)" }} />
+      </div>
+    ),
+    { width: W, height: H },
+  );
 }
 
 const CACHE = "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400";
