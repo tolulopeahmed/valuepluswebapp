@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Plus, Check, MoreHorizontal } from "lucide-react";
+import { Plus, Check, MoreHorizontal, ChevronDown, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import SectionLabel from "../../components/SectionLabel";
 import BookDetailsModal from "../../components/BookDetailsModal";
@@ -110,7 +110,12 @@ function ShelfAddTile({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function PublisherBookShelf() {
+// collapsed/onToggle: Home folds this shelf away for readers (bought
+// books, nothing published) so their own books come first.
+export function PublisherBookShelf({
+  collapsed = false,
+  onToggle,
+}: { collapsed?: boolean; onToggle?: () => void } = {}) {
   const router = useRouter();
   // Straight to the creation flow, not just the listing — this tile is
   // literally labeled "Add New Title".
@@ -212,16 +217,34 @@ export function PublisherBookShelf() {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <SectionLabel style={{ marginBottom: 0 }}>My Books</SectionLabel>
-        <Link
-          href="/app/publish"
-          className="text-[0.62rem] font-black uppercase tracking-[0.2em] text-white/40 transition-colors hover:text-white/70"
+        <button
+          type="button"
+          onClick={onToggle}
+          className="flex items-center gap-1 text-white/50"
+          aria-expanded={!collapsed}
         >
-          See All
-        </Link>
+          <SectionLabel style={{ marginBottom: 0 }}>Books I Authored</SectionLabel>
+          {onToggle && (collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />)}
+        </button>
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={goToAddNewTitle}
+            className="text-[0.62rem] font-black uppercase tracking-[0.2em] text-white/40 transition-colors hover:text-white/70"
+          >
+            + Publish a book
+          </button>
+        ) : (
+          <Link
+            href="/app/publish"
+            className="text-[0.62rem] font-black uppercase tracking-[0.2em] text-white/40 transition-colors hover:text-white/70"
+          >
+            See All
+          </Link>
+        )}
       </div>
 
-      {loading ? (
+      {collapsed ? null : loading ? (
         <div className="py-6 text-center text-[0.8rem] text-white/40">
           Loading your books…
         </div>
