@@ -16,9 +16,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { useLearnerCurriculum, LearnerRoadmap } from "./CurriculumModules";
 import { completeLesson } from "../../hooks/useAcademy";
 import { notify } from "../../lib/snackbar";
-import { PublisherBookShelf } from "./PublisherBooks";
 import { ReadingBookShelf, useLibrary } from "./ReadingBooks";
-import { useMyBooks } from "../../hooks/useMyBooks";
 import HomeDeliveries from "./HomeDeliveries";
 import LessonDetailModal, {
   type LessonDetail,
@@ -89,20 +87,9 @@ export default function HomeScreen() {
     null,
   );
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  // Readers (bought or promoting, nothing published) see their books first
-  // and the author shelf folded; tapping its header opens it.
-  const { books: authoredBooks, loading: authoredLoading } = useMyBooks();
-  const { books: libraryBooks } = useLibrary();
-  const readerFirst =
-    !authoredLoading && authoredBooks.length === 0 && libraryBooks.length > 0;
-  const [authoredOpen, setAuthoredOpen] = useState<boolean | null>(null);
-  const authoredCollapsed = !(authoredOpen ?? !readerFirst);
-  const authoredShelf = (
-    <PublisherBookShelf
-      collapsed={authoredCollapsed}
-      onToggle={() => setAuthoredOpen(authoredCollapsed)}
-    />
-  );
+  // Home is for reading: books bought or promoted. Authored books live on
+  // the Publish tab.
+  const { books: libraryBooks, loading: libraryLoading } = useLibrary();
   const {
     modules,
     current: currentModule,
@@ -140,7 +127,7 @@ export default function HomeScreen() {
           <Subtitle className="text-sm font-medium text-white/70">
             {mode === "learner"
               ? `${getGreeting()}. Continue your lessons.`
-              : "Manage your books and publish new titles"}
+              : "Read, promote and publish books"}
           </Subtitle>
         </div>
 
@@ -193,16 +180,8 @@ export default function HomeScreen() {
               onSelect={setSelectedLesson}
             />
           )
-        ) : readerFirst ? (
-          <div className="flex flex-col gap-6">
-            <ReadingBookShelf books={libraryBooks} />
-            {authoredShelf}
-          </div>
         ) : (
-          <div className="flex flex-col gap-6">
-            {authoredShelf}
-            <ReadingBookShelf books={libraryBooks} />
-          </div>
+          <ReadingBookShelf books={libraryBooks} loading={libraryLoading} />
         )}
       </div>
 

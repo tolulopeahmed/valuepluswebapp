@@ -24,6 +24,8 @@ export interface LibraryBook {
   is_purchased: boolean;
   is_promoting: boolean;
   can_read_in_app: boolean;
+  progress: { last_page: number; total_pages: number | null } | null;
+  last_read_at?: string | null;
 }
 
 const BORDER_COLORS = [
@@ -66,9 +68,9 @@ export function useLibrary() {
   return { books, loading, refetch };
 }
 
-export function ReadingBookShelf({ books }: { books: LibraryBook[] }) {
-  if (!books.length) return null;
+export function ReadingBookShelf({ books, loading = false }: { books: LibraryBook[]; loading?: boolean }) {
   const anyToRead = books.some((b) => b.is_purchased);
+  const recent = books.find((b) => b.can_read_in_app && b.progress && (!b.progress.total_pages || b.progress.last_page < b.progress.total_pages));
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
@@ -81,6 +83,26 @@ export function ReadingBookShelf({ books }: { books: LibraryBook[] }) {
         </Link>
       </div>
 
+      {recent && (
+        <Link href="/download" className="mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-white">
+          {recent.cover && <img src={recent.cover} alt="" className="h-16 w-11 shrink-0 rounded-lg object-cover" />}
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs uppercase tracking-wide text-white/50">Continue reading</span>
+            <span className="block truncate font-bold">{recent.title}</span>
+            <span className="block text-xs text-white/50">Page {recent.progress!.last_page}{recent.progress!.total_pages ? ` of ${recent.progress!.total_pages}` : ""}</span>
+          </span>
+          <span className="font-bold text-[#EFC700]">Resume in app</span>
+        </Link>
+      )}
+
+      {!books.length ? (
+        <Link
+          href="/shelf"
+          className="flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 px-6 text-center text-[0.8rem] text-white/60"
+        >
+          {loading ? "Loading your books…" : "Books you buy or promote show up here. Browse the ValuePlus Shelf →"}
+        </Link>
+      ) : (
       <div className="vp-shelf-marquee-shell">
         <div className="vp-shelf-marquee-viewport">
           <div className="vp-shelf-marquee-track">
@@ -107,6 +129,7 @@ export function ReadingBookShelf({ books }: { books: LibraryBook[] }) {
           </div>
         </div>
       </div>
+      )}
 
       {anyToRead && (
         <p className="mt-2 text-[0.72rem] text-white/50">
