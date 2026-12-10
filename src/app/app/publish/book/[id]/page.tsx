@@ -2372,6 +2372,14 @@ export default function BookLivePage() {
                 Upload PDF
               </Button>
             )}
+            {/* Same as the app's "Read my book": the author reads it in the
+              ValuePlus reader exactly as buyers will. */}
+            {book.has_ebook_file && (
+              <Button href={`/read/${book.id}?title=${encodeURIComponent(book.title)}`} variant="primary" size="sm">
+                <BookOpen size={13} strokeWidth={2.3} className="mr-1" />
+                Read my book
+              </Button>
+            )}
             <button
               type="button"
               onClick={() => setLeakReportOpen(true)}

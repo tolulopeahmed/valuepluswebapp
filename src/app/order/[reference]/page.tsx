@@ -436,12 +436,17 @@ function EbookAccessSection({
           <div key={i} className="flex flex-col gap-2">
             {heading}
             {access.can_read_in_app && (
-              <Button variant="primary" size="md" className="w-full" onClick={openValuePlusApp}>
-                <span className="inline-flex items-center gap-2">
-                  <BookOpen size={16} strokeWidth={2.25} />
-                  Read in ValuePlus App
-                </span>
-              </Button>
+              <>
+                <Button href={`/read/${access.book_id}?title=${encodeURIComponent(item.book_title)}`} variant="primary" size="md" className="w-full">
+                  <span className="inline-flex items-center gap-2">
+                    <BookOpen size={16} strokeWidth={2.25} />
+                    Read now
+                  </span>
+                </Button>
+                <button type="button" onClick={openValuePlusApp} className="text-center text-xs font-bold text-black/45 hover:text-black/70">
+                  Or read in the ValuePlus app
+                </button>
+              </>
             )}
             {access.pdf_access === "offer" ? (
               <Button

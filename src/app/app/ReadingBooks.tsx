@@ -27,6 +27,7 @@ export interface LibraryBook {
   is_purchased: boolean;
   is_promoting: boolean;
   can_read_in_app: boolean;
+  pdf_access?: "offer" | "request" | null;
   progress: { last_page: number; total_pages: number | null } | null;
   last_read_at?: string | null;
 }
@@ -79,10 +80,10 @@ export function ReadingBookShelf({ books, loading = false }: { books: LibraryBoo
       <div className="mb-2 flex items-center justify-between">
         <SectionLabel style={{ marginBottom: 0 }}>Books I&apos;m Reading/Promoting</SectionLabel>
         <Link
-          href="/download"
+          href="/app/library"
           className="text-[0.62rem] font-black uppercase tracking-[0.2em] text-white/40 transition-colors hover:text-white/70"
         >
-          Open app
+          See all
         </Link>
       </div>
 

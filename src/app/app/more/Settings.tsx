@@ -21,6 +21,7 @@ import {
   LogOut,
   ChevronRight,
   type LucideIcon,
+  Library,
 } from "lucide-react";
 import SectionLabel from "../../../components/SectionLabel";
 import { useAppShell } from "../AppShellContext";
@@ -288,6 +289,16 @@ function buildItems({
         </StatusChip>
       ),
     },
+    // Same row as the app's More screen (not in learner mode there either).
+    ...(isLearnerMode
+      ? []
+      : [{
+          id: "my-library",
+          label: "Books I'm Reading/Promoting",
+          subtitle: "Read, download, and share books you own",
+          Icon: Library,
+          href: "/app/library",
+        }]),
     {
       id: "bank",
       label: "My Bank Accounts",

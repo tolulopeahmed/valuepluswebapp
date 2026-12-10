@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Pencil, Trash2 } from "lucide-react";
+import { ArrowRight, BookOpen, Pencil, Trash2 } from "lucide-react";
 import Modal from "./Modal";
 import Button from "./buttons/buttons";
 import BookCoverCropModal from "./BookCoverCropModal";
@@ -424,6 +424,20 @@ export default function BookDetailsModal({
               </Button>
             </div>
           </>
+        )}
+
+        {/* Same as the app: once the ebook PDF is uploaded, the author can
+          read it in the ValuePlus reader exactly as buyers will. */}
+        {book.ebook_file && (
+          <Button
+            href={`/read/${book.id}?title=${encodeURIComponent(book.title)}`}
+            variant="secondary"
+            size="md"
+            className="mt-3 w-full"
+          >
+            <BookOpen size={16} className="mr-1.5" />
+            Read my book
+          </Button>
         )}
       </Modal>
 

@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   type LucideIcon,
+  Library,
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -102,6 +103,8 @@ function useQuickActions(mode: Mode): QuickAction[] {
     badge: String(distributorCount),
     badgeTone: distributorCount > 0 ? "warning" : "neutral",
   }];
+  // Same row as the app's Quick Actions: the reader's library.
+  const libraryAction: QuickAction = { id: "my-library", label: "Books I'm Reading/Promoting", Icon: Library };
   const { profile: kycProfile } = useKYCProfile();
   // The real wallet balance (see useWalletBalance's own docstring) — the
   // "Withdraw Earnings" badge used to sum books.earned, which had no
@@ -153,6 +156,7 @@ function useQuickActions(mode: Mode): QuickAction[] {
         badge: naira(walletBalance),
       },
       ...affiliateAction,
+      libraryAction,
       ...bankAction,
       ...kycAction,
       // No Streaks row here — streaks/XP are a learner-progress concept,
@@ -168,6 +172,7 @@ function useQuickActions(mode: Mode): QuickAction[] {
       Icon: UserPlus,
       badge: naira(Number(referrals?.total_earned ?? 0)),
     },
+    libraryAction,
     ...bankAction,
     ...kycAction,
     { id: "streaks", label: "Streaks", Icon: Flame },
