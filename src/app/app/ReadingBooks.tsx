@@ -2,8 +2,8 @@
 
 // Home's "Books I'm Reading/Promoting" shelf: books the signed-in user
 // bought (or promotes as a distributor). Same data as the mobile app's
-// My Library (GET /storefront/library/mine/). Reading happens in the app,
-// so the shelf points there.
+// My Library (GET /storefront/library/mine/). Bought books open in the web
+// reader (/read/<id>), the same reader as the app.
 //
 // On first load it also claims any guest purchases made with this
 // account's email (POST /storefront/library/claim/, the same call the
@@ -14,6 +14,9 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SectionLabel from "../../components/SectionLabel";
 import { apiFetch } from "@/lib/api";
+
+export const readerHref = (book: Pick<LibraryBook, "book_id" | "title">) =>
+  `/read/${book.book_id}?title=${encodeURIComponent(book.title)}`;
 
 export interface LibraryBook {
   book_id: string;
@@ -84,14 +87,14 @@ export function ReadingBookShelf({ books, loading = false }: { books: LibraryBoo
       </div>
 
       {recent && (
-        <Link href="/download" className="mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-white">
+        <Link href={readerHref(recent)} className="mb-4 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 text-white">
           {recent.cover && <img src={recent.cover} alt="" className="h-16 w-11 shrink-0 rounded-lg object-cover" />}
           <span className="min-w-0 flex-1">
             <span className="block text-xs uppercase tracking-wide text-white/50">Continue reading</span>
             <span className="block truncate font-bold">{recent.title}</span>
             <span className="block text-xs text-white/50">Page {recent.progress!.last_page}{recent.progress!.total_pages ? ` of ${recent.progress!.total_pages}` : ""}</span>
           </span>
-          <span className="font-bold text-[#EFC700]">Resume in app</span>
+          <span className="font-bold text-[#EFC700]">Resume</span>
         </Link>
       )}
 
@@ -109,7 +112,7 @@ export function ReadingBookShelf({ books, loading = false }: { books: LibraryBoo
             {books.map((book, i) => (
               <Link
                 key={book.book_id}
-                href={book.is_purchased ? "/download" : `/book/${book.slug}`}
+                href={book.is_purchased ? (book.can_read_in_app ? readerHref(book) : "/download") : `/book/${book.slug}`}
                 className="vp-shelf-book-item vp-book-cover-hover"
                 style={{ borderColor: BORDER_COLORS[i % BORDER_COLORS.length] }}
               >
@@ -122,7 +125,7 @@ export function ReadingBookShelf({ books, loading = false }: { books: LibraryBoo
                   </span>
                 )}
                 <span className="absolute bottom-2 left-2 rounded-full bg-black/65 px-2.5 py-1 text-[0.55rem] font-black uppercase tracking-wide text-white">
-                  {book.is_purchased ? "Read in app" : "Promoting"}
+                  {book.is_purchased ? (book.can_read_in_app ? "Read" : "Read in app") : "Promoting"}
                 </span>
               </Link>
             ))}
@@ -133,7 +136,7 @@ export function ReadingBookShelf({ books, loading = false }: { books: LibraryBoo
 
       {anyToRead && (
         <p className="mt-2 text-[0.72rem] text-white/50">
-          Read your books in the ValuePlus app. Sign in with this same account and they&apos;re in My Library.{" "}
+          Tap a book to read it here. Your place carries over to the ValuePlus app too.{" "}
           <Link href="/download" className="font-bold text-[#EFC700]">
             Get the app
           </Link>
