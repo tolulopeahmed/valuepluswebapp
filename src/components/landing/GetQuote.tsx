@@ -514,18 +514,9 @@ function QuoteSuccessPanel({
             Added to your dashboard
           </h3>
           <p className="mb-6 max-w-[26rem] text-[0.82rem] leading-relaxed text-white/50">
-            {hasPrintElement ? (
-              <>
-                Your new title is on your Publish page with a pending status.
-                We&apos;ll follow up with the full quote, including print cost,
-                once it&apos;s ready.
-              </>
-            ) : (
-              <>
-                Your new title is on your Publish page with a pending status —
-                that quote is already your final cost, no print costs to add.
-              </>
-            )}
+            Your new title is on your Publish page. Nothing is due yet: our
+            team will reach out on WhatsApp to talk through your project and
+            send you an invoice{hasPrintElement ? " that includes the print cost" : ""}.
           </p>
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <Button
@@ -552,13 +543,13 @@ function QuoteSuccessPanel({
             Quote request sent!
           </h3>
           <p className="mb-6 max-w-[26rem] text-[0.82rem] leading-relaxed text-white/50">
-            We&apos;ve emailed the details you submitted to{" "}
-            <strong className="text-white">{email}</strong>. Open that email and
-            click{" "}
-            <strong className="text-white">Complete Your Registration</strong>{" "}
-            to choose a password, log in, and see
-            {hasPrintElement ? " your full quote" : " your quote"} on your
-            dashboard.
+            We&apos;ve emailed a summary of your request to{" "}
+            <strong className="text-white">{email}</strong>. Nothing is due
+            yet: our team will reach out on WhatsApp to talk through your
+            project and send you an invoice
+            {hasPrintElement ? " that includes the print cost" : ""}. Open the
+            email and click <strong className="text-white">Set My Password</strong>{" "}
+            to follow your book on your dashboard.
           </p>
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             {onClose && (
