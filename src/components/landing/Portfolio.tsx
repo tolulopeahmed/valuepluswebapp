@@ -2,13 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "@/components/buttons/buttons";
+import { apiFetch } from "@/lib/api";
+import { youtubeId } from "@/lib/youtube";
 
-const featuredVideo = {
+// The trailer slideshow: this first one, then every published book with a
+// trailer link (set in admin), newest first.
+interface TrailerSlide {
+  title: string;
+  youtubeId: string;
+  thumbnail: string;
+  href?: string;
+}
+
+const featuredVideo: TrailerSlide = {
   title: "Financial Personality",
   youtubeId: "dpboulvVB38",
   thumbnail: "/images/covers/financial-personality.png",
 };
+
+interface TrailerBook {
+  title: string;
+  slug: string;
+  trailer_url?: string;
+}
 
 const portfolio = [
   {
@@ -46,6 +65,27 @@ const portfolio = [
 export default function Portfolio() {
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const videoRef = useRef<HTMLDivElement | null>(null);
+  const [slides, setSlides] = useState<TrailerSlide[]>([featuredVideo]);
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch<{ results: TrailerBook[] }>("/books/public/?has_trailer=1", { skipAuth: true, signal: controller.signal })
+      .then((page) => {
+        const fromBooks = page.results.flatMap((book) => {
+          const id = youtubeId(book.trailer_url);
+          return id && id !== featuredVideo.youtubeId
+            ? [{ title: book.title, youtubeId: id, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, href: `/book/${book.slug}` }]
+            : [];
+        });
+        if (fromBooks.length) setSlides([featuredVideo, ...fromBooks]);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  const slide = slides[current] ?? featuredVideo;
+  const go = (step: number) => setCurrent((i) => (i + step + slides.length) % slides.length);
 
   // Two identical sets are enough for a seamless CSS marquee.
   const shelfBooks = [...portfolio, ...portfolio];
@@ -80,10 +120,27 @@ export default function Portfolio() {
 
         <div className="portfolio-showcase mt-12">
           <div className="portfolio-video-card">
-            <div className="mb-5">
-              <h3 className="mt-2 text-2xl font-black leading-tight text-white md:text-3xl">
-                {featuredVideo.title}
-              </h3>
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#fbbf24]">
+                  Book trailers{slides.length > 1 ? ` · ${current + 1} of ${slides.length}` : ""}
+                </p>
+                <h3 className="mt-2 truncate text-2xl font-black leading-tight text-white md:text-3xl">
+                  {slide.href ? (
+                    <Link href={slide.href} className="hover:underline">{slide.title}</Link>
+                  ) : slide.title}
+                </h3>
+              </div>
+              {slides.length > 1 && (
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" onClick={() => go(-1)} aria-label="Previous trailer" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20">
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button type="button" onClick={() => go(1)} aria-label="Next trailer" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20">
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div ref={videoRef} className="portfolio-video-frame">
@@ -91,8 +148,9 @@ export default function Portfolio() {
                 <iframe
                   width="100%"
                   height="100%"
-                  src={`https://www.youtube.com/embed/${featuredVideo.youtubeId}?autoplay=1&mute=1&loop=1&playlist=${featuredVideo.youtubeId}&playsinline=1&rel=0&modestbranding=1`}
-                  title={featuredVideo.title}
+                  key={slide.youtubeId}
+                  src={`https://www.youtube.com/embed/${slide.youtubeId}?autoplay=1&mute=1&loop=1&playlist=${slide.youtubeId}&playsinline=1&rel=0&modestbranding=1`}
+                  title={`${slide.title} trailer`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   className="h-full w-full rounded-[1.15rem]"
@@ -100,8 +158,9 @@ export default function Portfolio() {
               ) : (
                 <div className="relative h-full w-full">
                   <Image
-                    src={featuredVideo.thumbnail}
-                    alt={featuredVideo.title}
+                    src={slide.thumbnail}
+                    alt={slide.title}
+                    unoptimized={slide.thumbnail.startsWith("http")}
                     fill
                     sizes="(max-width: 767px) 100vw, 50vw"
                     className="rounded-[1.15rem] object-cover"
@@ -114,6 +173,25 @@ export default function Portfolio() {
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              {slides.length > 1 ? (
+                <div className="flex gap-1.5">
+                  {slides.map((s, i) => (
+                    <button
+                      key={s.youtubeId}
+                      type="button"
+                      onClick={() => setCurrent(i)}
+                      aria-label={`Show the ${s.title} trailer`}
+                      className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-[#fbbf24]" : "w-2 bg-white/30"}`}
+                    />
+                  ))}
+                </div>
+              ) : <span />}
+              <Link href="/getQuote?service=trailer" className="text-sm font-bold text-white/70 underline underline-offset-4 hover:text-white">
+                Get a trailer for your book
+              </Link>
             </div>
           </div>
 

@@ -426,3 +426,29 @@
   .headerSelect select { max-width: 150px; }
   .headerSearch input { font-size: 16px; } /* no iOS zoom on focus */
 }
+
+/* "▶ TRAILER" on a book that has one: opens the trailer, not the book page. */
+.trailerPill {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  line-height: 1;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #f5cf4a;
+  color: #17140a;
+  box-shadow: 0 2px 8px #0006;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.trailerPill:hover,
+.trailerPill:focus-visible {
+  transform: scale(1.06);
+}

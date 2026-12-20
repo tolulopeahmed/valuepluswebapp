@@ -10,6 +10,7 @@ import { apiFetch } from "@/lib/api";
 import styles from "./shelf.module.css";
 import p from "./paperback.module.css";
 import ShelfFeatured from "./ShelfFeatured";
+import { TrailerPill } from "@/components/storefront/TrailerPlayer";
 import { Stars, bookYear, displayPrice, firstParagraph, isNewRelease, naira } from "./shelfUtils";
 
 export interface PublicBookSummary {
@@ -40,6 +41,8 @@ export interface PublicBookSummary {
   date_published?: string | null;
   average_rating?: number | null;
   review_count?: number;
+  // YouTube link to the book's trailer; "" when there is none.
+  trailer_url?: string;
 }
 
 export interface PaginatedBooks {
@@ -75,6 +78,7 @@ function BookCard({ book, index }: { book: PublicBookSummary; index: number }) {
           ? <Image src={book.cover} alt={book.title} fill sizes="(max-width: 520px) 46vw, (max-width: 820px) 31vw, (max-width: 1100px) 23vw, 230px" className={p.cover} priority={index < 5} />
           : <div className={p.fallback}><BookOpen size={24} /><span>{book.title}</span><small>{book.author_name}</small></div>}
         <span className={p.crease} aria-hidden="true" />
+        {book.trailer_url && <TrailerPill url={book.trailer_url} title={book.title} className={p.trailerPill} />}
         {rated
           ? <span className={`${p.badge} ${p.ratingBadge}`}><Star size={10} fill="#f2c94c" strokeWidth={0} aria-hidden="true" />{Number(book.average_rating ?? 0).toFixed(1)}</span>
           : isNewRelease(book) && <span className={`${p.badge} ${p.newBadge}`}>NEW</span>}

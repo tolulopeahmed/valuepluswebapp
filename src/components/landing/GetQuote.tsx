@@ -640,6 +640,11 @@ export default function GetQuote({
     "Paperback",
   ]);
   const [manualSelectedIds, setManualSelectedIds] = useState<string[]>([]);
+  // /getQuote?service=trailer (e.g. from the homepage trailers) ticks that service.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("service");
+    if (wanted) setManualSelectedIds((ids) => (ids.includes(wanted) ? ids : [...ids, wanted]));
+  }, []);
   const [wordAnchorId, setWordAnchorId] = useState<string | null>(null);
   const [displayTotal, setDisplayTotal] = useState(0);
   const [estimateInView, setEstimateInView] = useState(true);

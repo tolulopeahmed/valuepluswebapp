@@ -18,6 +18,7 @@ import FormatBadge from "@/components/FormatBadge";
 import BackButton from "@/components/storefront/BackButton";
 import DescriptionParagraphs from "@/components/DescriptionParagraphs";
 import { ogImageUrl } from "@/lib/seo";
+import { TrailerInline } from "@/components/storefront/TrailerPlayer";
 
 // Real published-book shape from the Django backend (GET /books/public/
 // <slug>/) — deliberately narrow (see PublicBookSerializer): no contact
@@ -47,6 +48,8 @@ interface PublicBook {
   author_handle?: string;
   average_rating: number | null;
   review_count: number;
+  // YouTube link to the book's trailer; "" when there is none.
+  trailer_url?: string;
 }
 
 async function fetchPublicBook(slug: string): Promise<PublicBook | null> {
@@ -135,7 +138,8 @@ export default async function BookPage({
         <BackButton className="mb-5" />
 
         <div className="grid gap-10 md:grid-cols-2 md:items-start md:gap-14">
-          <div className="relative mx-auto aspect-[3/4.4] w-full max-w-sm overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
+          <div className="mx-auto w-full max-w-sm">
+          <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
             {book.cover ? (
               <Image
                 src={book.cover}
@@ -150,6 +154,8 @@ export default async function BookPage({
                 No cover yet
               </div>
             )}
+          </div>
+          {book.trailer_url && <TrailerInline url={book.trailer_url} title={book.title} className="mt-5" />}
           </div>
 
           <div>

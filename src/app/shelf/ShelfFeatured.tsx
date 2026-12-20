@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { TrailerButton } from "@/components/storefront/TrailerPlayer";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { PublicBookSummary } from "./ShelfCatalog";
 import { Stars, bookYear, displayPrice, firstParagraph, naira } from "./shelfUtils";
@@ -96,6 +97,7 @@ export default function ShelfFeatured({ books }: { books: PublicBookSummary[] })
                   <Link href={`/book/${book.slug}`} className={styles.primary}>
                     Get this book <ArrowRight size={17} />
                   </Link>
+                  {book.trailer_url && <TrailerButton url={book.trailer_url} title={book.title} className={styles.trailerButton} />}
                   {shown && (
                     <span className={styles.price}>
                       {naira(shown.price)}
