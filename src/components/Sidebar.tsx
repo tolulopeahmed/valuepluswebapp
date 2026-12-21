@@ -22,6 +22,8 @@ const ACCENT_RGB: Record<Mode, string> = {
 // Admin WhatsApp line (09024312689) in wa.me international format:
 // drop the leading 0, prepend Nigeria's country code 234.
 const ADMIN_WHATSAPP_URL = "https://wa.me/2349024312689";
+// The ValuePlus best-sellers WhatsApp group.
+const BESTSELLER_GROUP_URL = "https://chat.whatsapp.com/HdgcHuQYH6W2lCaIprMYqb";
 
 function Icon({ path, size = 22 }: { path: string; size?: number }) {
   return (
@@ -406,6 +408,25 @@ export default function Sidebar({
                 <WhatsAppIcon size={24} />
               </span>
               Chat Admin
+            </a>
+
+            <a
+              href={BESTSELLER_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vp-nav-row flex items-center gap-4 rounded-xl px-4 py-5 text-left text-[1.02rem] font-normal text-[#25D366] transition-[color,background] duration-200 hover:text-[#4be08a] active:scale-[0.98]"
+              style={{ animationDelay: "270ms" }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = HOVER_TINT;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "transparent";
+              }}
+            >
+              <span className="vp-nav-icon grid place-items-center">
+                <WhatsAppIcon size={24} />
+              </span>
+              Best-Sellers Group
             </a>
 
             <div className="vp-nav-row" style={{ animationDelay: "300ms" }}>
