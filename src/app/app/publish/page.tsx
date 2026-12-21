@@ -3,7 +3,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import Title from "../../../components/Title";
 import Subtitle from "../../../components/Subtitle";
 import MarqueeName from "../../../components/MarqueeName";
@@ -34,6 +34,21 @@ export default function PublishPage() {
           </Subtitle>
         </div>
 
+        <div className="flex shrink-0 items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="shrink-0 items-center gap-1 whitespace-nowrap px-4 py-2 text-[0.78rem] font-bold"
+          style={{
+            minHeight: "1.85rem",
+            padding: "0.4rem 0.8rem",
+            borderRadius: "var(--r-sm)",
+          }}
+          onClick={() => router.push("/app/publish/upload")}
+        >
+          <Upload size={13} strokeWidth={2.5} />
+          Publish Finished Book
+        </Button>
         <Button
           variant="primary"
           size="sm"
@@ -48,6 +63,7 @@ export default function PublishPage() {
           <Plus size={13} strokeWidth={2.5} />
           Add New Title
         </Button>
+        </div>
       </div>
 
       {error && (

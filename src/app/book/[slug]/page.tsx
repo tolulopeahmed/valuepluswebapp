@@ -8,7 +8,6 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
@@ -19,6 +18,7 @@ import BackButton from "@/components/storefront/BackButton";
 import DescriptionParagraphs from "@/components/DescriptionParagraphs";
 import { ogImageUrl } from "@/lib/seo";
 import { TrailerInline } from "@/components/storefront/TrailerPlayer";
+import CoverGallery from "@/components/storefront/CoverGallery";
 
 // Real published-book shape from the Django backend (GET /books/public/
 // <slug>/) — deliberately narrow (see PublicBookSerializer): no contact
@@ -29,6 +29,7 @@ interface PublicBook {
   subtitle: string;
   category: string;
   cover: string | null;
+  back_cover?: string | null;
   pages?: number | null;
   // "A5", "A4", "6 x 9 in" ... from the ebook PDF; "" if unknown.
   trim_size?: string;
@@ -139,22 +140,7 @@ export default async function BookPage({
 
         <div className="grid gap-10 md:grid-cols-2 md:items-start md:gap-14">
           <div className="mx-auto w-full max-w-sm">
-          <div className="relative aspect-[3/4.4] w-full overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.5)]">
-            {book.cover ? (
-              <Image
-                src={book.cover}
-                alt={book.title}
-                fill
-                sizes="(min-width: 768px) 40vw, 90vw"
-                className="object-cover"
-                priority
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-white/5 text-sm text-white/30">
-                No cover yet
-              </div>
-            )}
-          </div>
+          <CoverGallery front={book.cover} back={book.back_cover ?? null} title={book.title} />
           {book.trailer_url && <TrailerInline url={book.trailer_url} title={book.title} className="mt-5" />}
           </div>
 
